@@ -1,0 +1,7 @@
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE, full_name TEXT NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'employee' CHECK(role IN ('admin','employee')), active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, description TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'Active', created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS tickets (id TEXT PRIMARY KEY, title TEXT NOT NULL, details TEXT NOT NULL, ticket_type TEXT NOT NULL CHECK(ticket_type IN ('Bug Fix','Enhancement','Update')), project_id TEXT REFERENCES projects(id) ON DELETE SET NULL, project_name TEXT NOT NULL, user_id TEXT NOT NULL REFERENCES users(id), employee_name TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'Submitted' CHECK(status IN ('Submitted','In Progress','Blocked','Completed')), work_date TEXT NOT NULL, hours REAL DEFAULT 0, admin_note TEXT DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS idx_tickets_user_date ON tickets(user_id, work_date DESC);
+CREATE INDEX IF NOT EXISTS idx_tickets_project ON tickets(project_id);
